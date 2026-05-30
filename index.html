@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ServicePro – Customer Manager</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #f5f3ef;
+    --surface: #ffffff;
+    --surface2: #f0ede8;
+    --border: #e0dbd2;
+    --text: #1a1814;
+    --text2: #6b6760;
+    --text3: #9e9a95;
+    --accent: #2d6a4f;
+    --accent-light: #d8f0e5;
+    --accent-text: #1a4030;
+    --danger: #c0392b;
+    --danger-light: #fdecea;
+    --warn: #b7620a;
+    --warn-light: #fef3e2;
+    --blue: #1a56a0;
+    --blue-light: #e8f0fc;
+    --radius: 10px;
+    --radius-lg: 16px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 4px 16px rgba(0,0,0,0.05);
+  }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+  /* -- LOGIN SCREEN -- */
+  #login-screen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+  }
+  .login-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 2.5rem 2rem;
+    width: 100%;
+    max-width: 400px;
+    box-shadow: var(--shadow);
+  }
+  .login-logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.6rem;
+    color: var(--accent);
+    margin-bottom: 0.25rem;
+  }
+  .login-sub {
+    font-size: 13px;
+    color: var(--text3);
+    margin-bottom: 2rem;
+  }
+  .role-tabs {
+    display: flex;
+    background: var(--surface2);
+    border-radius: var(--radius);
+    padding: 4px;
+    margin-bottom: 1.5rem;
+  }
+  .role-tab {
+    flex: 1;
+    padding: 8px;
+    border: none;
+    background: transparent;
+    border-radius: 7px;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    cursor: pointer;
+    color: var(--text2);
+    transition: all 0.18s;
+  }
+  .role-tab.active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+  }
+  .form-group { margin-bottom: 1rem; }
+  .form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text2);
+    margin-bottom: 6px;
+  }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    background: var(--surface);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    border-color: var(--accent);
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 20px;
+    border: none;
+    border-radius: var(--radius);
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    width: 100%;
+    justify-content: center;
+    padding: 12px;
+    font-size: 15px;
+  }
+  .btn-primary:hover { background: #245c43; }
+  .btn-danger { background: var(--danger-light); color: var(--danger); }
+  .btn-danger:hover { background: #f5c6c2; }
+  .btn-ghost { background: transparent; color: var(--text2); border: 1px solid var(--border); }
+  .btn-ghost:hover { background: var(--surface2); }
+  .btn-accent-outline { background: var(--accent-light); color: var(--accent-text); border: none; }
+  .btn-accent-outline:hover { background: #c5e8d6; }
+  .error-msg {
+    background: var(--danger-light); color: var(--danger);
+    padding: 10px 14px;
+    border-radius: var(--radius);
+    font-size: 13px;
+    margin-bottom: 1rem;
+    display: none;
+  }
+  /* -- APP SHELL -- */
+  #app-screen { display: none; min-height: 100vh; flex-direction: column; }
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .topbar-brand {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.3rem;
+    color: var(--accent);
+  }
+  .topbar-right { display: flex; align-items: center; gap: 12px; }
+  .user-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--text2);
+  }
+  .user-avatar {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600;
+  }
+  .avatar-admin { background: var(--warn-light); color: var(--warn); }
+  .avatar-emp { background: var(--blue-light); color: var(--blue); }
+  .role-pill {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .pill-admin { background: var(--warn-light); color: var(--warn); }
+  .pill-emp { background: var(--blue-light); color: var(--blue); }
+  /* -- CONTENT -- */
+  .content { padding: 2rem; max-width: 1100px; margin: 0 auto; width: 100%; }
+  /* -- EMPLOYEE VIEW -- */
+  #employee-view .page-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.5rem;
+    margin-bottom: 0.25rem;
+  }
+  #employee-view .page-sub { color: var(--text3); font-size: 13px; margin-bottom: 1.75rem; }
+  .add-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 2rem;
+    max-width: 520px;
+    box-shadow: var(--shadow);
+  }
+  .add-card h2 { font-size: 1rem; font-weight: 600; margin-bottom: 1.25rem; color: var(--text); }
+  .success-banner {
+    background: var(--accent-light);
+    color: var(--accent-text);
+    padding: 10px 14px;
+    border-radius: var(--radius);
+    font-size: 13px;
+    margin-bottom: 1rem;
+    display: none;
+  }
+  /* -- ADMIN VIEW -- */
+  #admin-view .page-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.5rem;
+    margin-bottom: 0.25rem;
+  }
+  #admin-view .page-sub { color: var(--text3); font-size: 13px; margin-bottom: 1.75rem; }
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    margin-bottom: 1.75rem;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+  }
+  .stat-label { font-size: 12px; color: var(--text3); margin-bottom: 4px; }
+  .stat-value { font-size: 1.6rem; font-weight: 600; color: var(--text); }
+  .admin-toolbar {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 1.25rem;
+  }
+  .search-box {
+    flex: 1;
+    min-width: 200px;
+    padding: 9px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    background: var(--surface);
+    color: var(--text);
+    outline: none;
+  }
+  .search-box:focus { border-color: var(--accent); }
+  /* Table */
+  .table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  table { width: 100%; border-collapse: collapse; }
+  thead th {
+    padding: 12px 16px;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface2);
+  }
+  tbody tr { border-bottom: 1px solid var(--border); transition: background 0.1s; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--surface2); }
+  tbody td { padding: 13px 16px; font-size: 14px; color: var(--text); }
+  .td-name { font-weight: 500; }
+  .td-muted { color: var(--text2); }
+  .td-actions { display: flex; gap: 8px; }
+  .empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--text3);
+    font-size: 14px;
+  }
+  .empty-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+  /* Modal */
+  .modal-bg {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.35);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 1rem;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    padding: 2rem;
+    width: 100%;
+    max-width: 440px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+  }
+  .modal h2 { font-size: 1.1rem; font-weight: 600; margin-bottom: 1.25rem; }
+  .modal-footer { display: flex; gap: 10px; justify-content: flex-end; margin-top: 1.25rem; }
+  /* Manage Employees (admin) */
+  .section-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    margin-top: 2rem;
+    box-shadow: var(--shadow);
+  }
+  .section-card h2 { font-size: 1rem; font-weight: 600; margin-bottom: 1rem; }
+  .emp-list { display: flex; flex-direction: column; gap: 8px; }
+  .emp-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    background: var(--surface2);
+    border-radius: var(--radius);
+    font-size: 14px;
+  }
+  .emp-item-left { display: flex; align-items: center; gap: 10px; }
+  .emp-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  /* Tabs */
+  .admin-tabs { display: flex; gap: 4px; margin-bottom: 1.5rem; }
+  .admin-tab {
+    padding: 8px 18px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: transparent;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    color: var(--text2);
+    transition: all 0.15s;
+  }
+  .admin-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  @media (max-width: 600px) {
+    .content { padding: 1rem; }
+    .topbar { padding: 0 1rem; }
+    thead th:nth-child(3), tbody td:nth-child(3) { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">ServicePro</div>
+    <div class="login-sub">Customer Management System</div>
+    <div class="role-tabs">
+      <button class="role-tab active" onclick="selectRole('admin')">Admin</button>
+      <button class="role-tab" onclick="selectRole('employee')">Employee</button>
+    </div>
+    <div id="login-error" class="error-msg">Incorrect username or password.</div>
+    <div class="form-group">
+      <label>Username</label>
+      <input type="text" id="login-user" placeholder="Enter username" />
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="login-pass" placeholder="Enter password" onkeydown="if(event.key==='Enter')doLogin()" />
+    </div>
+    <button class="btn btn-primary" onclick="doLogin()">Sign In</button>
+  </div>
+</div>
+
+<div id="app-screen">
+  <div class="topbar">
+    <div class="topbar-brand">ServicePro</div>
+    <div class="topbar-right">
+      <div class="user-badge">
+        <div class="user-avatar" id="top-avatar"></div>
+        <span id="top-username"></span>
+        <span class="role-pill" id="top-role-pill"></span>
+      </div>
+      <button class="btn btn-ghost" style="padding:7px 14px;font-size:13px;" onclick="logout()">Sign out</button>
+    </div>
+  </div>
+
+  <div id="employee-view" class="content" style="display:none;">
+    <p class="page-title">Add New Customer</p>
+    <p class="page-sub">Fill in the details below. Customer data is saved securely.</p>
+    <div class="add-card">
+      <h2>Customer Information</h2>
+      <div id="emp-success" class="success-banner">? Customer added successfully!</div>
+      <div class="form-group">
+        <label>Full Name *</label>
+        <input type="text" id="e-name" placeholder="e.g. Priya Sharma" />
+      </div>
+      <div class="form-group">
+        <label>Phone Number *</label>
+        <input type="tel" id="e-phone" placeholder="e.g. 9876543210" />
+      </div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="e-email" placeholder="e.g. priya@email.com" />
+      </div>
+      <div id="emp-error" class="error-msg">Please fill in Name and Phone.</div>
+      <button class="btn btn-primary" onclick="addCustomer('employee')" style="margin-top:0.5rem;">Add Customer</button>
+    </div>
+  </div>
+
+  <div id="admin-view" class="content" style="display:none;">
+    <p class="page-title">Admin Dashboard</p>
+    <p class="page-sub">Full control over customers, employees and settings.</p>
+    
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-label">Total Customers</div>
+        <div class="stat-value" id="stat-total">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Added Today</div>
+        <div class="stat-value" id="stat-today">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Employees</div>
+        <div class="stat-value" id="stat-emp">0</div>
+      </div>
+    </div>
+
+    <div class="admin-tabs">
+      <button class="admin-tab active" onclick="showAdminTab('customers')">Customers</button>
+      <button class="admin-tab" onclick="showAdminTab('employees')">Employees</button>
+      <button class="admin-tab" onclick="showAdminTab('settings')">Settings</button>
+    </div>
+
+    <div id="tab-customers">
+      <div class="admin-toolbar">
+        <input class="search-box" type="text" id="search-input" placeholder="Search by name, phone or email…" oninput="renderCustomers()" />
+        <button class="btn btn-accent-outline" style="background: var(--accent); color: white;" onclick="openAddCustomerModal()">+ Add Customer</button>
+        <button class="btn btn-accent-outline" onclick="exportCSV()">? Export CSV</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Name</th>
+              <th>Phone</th>
+              <th>Email</th>
+              <th>Added by</th>
+              <th>Date</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="customer-tbody"></tbody>
+        </table>
+        <div id="empty-customers" class="empty-state" style="display:none;">
+          <div class="empty-icon">??</div>
+          No customers yet. Click "+ Add Customer" to create one.
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-employees" style="display:none;">
+      <div class="section-card" style="margin-top:0;">
+        <h2>Employee Accounts</h2>
+        <div class="emp-list" id="emp-list"></div>
+        <button class="btn btn-accent-outline" style="margin-top:1rem;" onclick="openAddEmpModal()">+ Add Employee</button>
+      </div>
+    </div>
+
+    <div id="tab-settings" style="display:none;">
+      <div class="section-card" style="margin-top:0;">
+        <h2>Change Admin Password</h2>
+        <div id="settings-success" class="success-banner">? Password updated!</div>
+        <div id="settings-error" class="error-msg"></div>
+        <div class="form-group">
+          <label>Current Password</label>
+          <input type="password" id="s-current" placeholder="Current password" />
+        </div>
+        <div class="form-group">
+          <label>New Password</label>
+          <input type="password" id="s-new" placeholder="New password" />
+        </div>
+        <div class="form-group">
+          <label>Confirm New Password</label>
+          <input type="password" id="s-confirm" placeholder="Repeat new password" />
+        </div>
+        <button class="btn btn-primary" style="width:auto;padding:10px 24px;" onclick="changeAdminPass()">Update Password</button>
+      </div>
+      <div class="section-card">
+        <h2 style="color:var(--danger);">Danger Zone</h2>
+        <p style="font-size:13px;color:var(--text2);margin-bottom:1rem;">Permanently delete all customer records. This cannot be undone.</p>
+        <button class="btn btn-danger" onclick="confirmClearAll()">Delete All Customers</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="add-customer-modal">
+  <div class="modal">
+    <h2>Add New Customer</h2>
+    <div id="adm-cust-error" class="error-msg"></div>
+    <div class="form-group"><label>Full Name *</label><input type="text" id="a-name" placeholder="Name" /></div>
+    <div class="form-group"><label>Phone Number *</label><input type="tel" id="a-phone" placeholder="Phone" /></div>
+    <div class="form-group"><label>Email Address</label><input type="email" id="a-email" placeholder="Email" /></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('add-customer-modal')">Cancel</button>
+      <button class="btn btn-primary" style="width:auto;" onclick="addCustomer('admin')">Add Customer</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="edit-modal">
+  <div class="modal">
+    <h2>Edit Customer</h2>
+    <input type="hidden" id="edit-id" />
+    <div class="form-group"><label>Full Name</label><input type="text" id="edit-name" /></div>
+    <div class="form-group"><label>Phone</label><input type="tel" id="edit-phone" /></div>
+    <div class="form-group"><label>Email</label><input type="email" id="edit-email" /></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('edit-modal')">Cancel</button>
+      <button class="btn btn-primary" style="width:auto;" onclick="saveEdit()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="add-emp-modal">
+  <div class="modal">
+    <h2>Add Employee Account</h2>
+    <div id="emp-modal-error" class="error-msg"></div>
+    <div class="form-group"><label>Full Name</label><input type="text" id="ne-name" placeholder="Employee name" /></div>
+    <div class="form-group"><label>Username</label><input type="text" id="ne-user" placeholder="Login username" /></div>
+    <div class="form-group"><label>Password</label><input type="password" id="ne-pass" placeholder="Login password" /></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('add-emp-modal')">Cancel</button>
+      <button class="btn btn-primary" style="width:auto;" onclick="saveEmployee()">Add Employee</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="del-modal">
+  <div class="modal">
+    <h2>Delete Customer?</h2>
+    <p style="font-size:14px;color:var(--text2);margin-bottom:1.25rem;">This will permanently remove the customer record.</p>
+    <input type="hidden" id="del-id" />
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('del-modal')">Cancel</button>
+      <button class="btn btn-danger" onclick="confirmDelete()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ----------------------- DATA LAYER -----------------------
+function load(key, def) {
+  try { return JSON.parse(localStorage.getItem(key)) ?? def; } catch { return def; }
+}
+function save(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
+
+if (!localStorage.getItem('sp_admin')) {
+  save('sp_admin', { username: 'admin', password: 'admin123' });
+}
+if (!localStorage.getItem('sp_employees')) {
+  save('sp_employees', []);
+}
+if (!localStorage.getItem('sp_customers')) {
+  save('sp_customers', []);
+}
+
+function getAdmin()     { return load('sp_admin', {}); }
+function getEmployees() { return load('sp_employees', []); }
+function getCustomers() { return load('sp_customers', []); }
+function saveCustomers(c) { save('sp_customers', c); }
+function saveEmployees(e) { save('sp_employees', e); }
+
+// ----------------------- AUTH -----------------------
+let currentUser = null;
+let selectedRole = 'admin';
+
+function selectRole(r) {
+  selectedRole = r;
+  document.querySelectorAll('.role-tab').forEach((t,i) => t.classList.toggle('active', (i===0&&r==='admin')||(i===1&&r==='employee')));
+}
+
+function doLogin() {
+  const u = document.getElementById('login-user').value.trim();
+  const p = document.getElementById('login-pass').value;
+  const err = document.getElementById('login-error');
+  err.style.display = 'none';
+
+  if (selectedRole === 'admin') {
+    const adm = getAdmin();
+    if (u === adm.username && p === adm.password) {
+      currentUser = { role: 'admin', name: 'Admin', username: u };
+      enterApp();
+    } else { err.style.display = 'block'; }
+  } else {
+    const emps = getEmployees();
+    const emp = emps.find(e => e.username === u && e.password === p);
+    if (emp) {
+      currentUser = { role: 'employee', name: emp.name, username: emp.username };
+      enterApp();
+    } else { err.style.display = 'block'; }
+  }
+}
+
+function enterApp() {
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app-screen').style.display = 'flex';
+  const isAdmin = currentUser.role === 'admin';
+  document.getElementById('top-username').textContent = currentUser.name;
+  const av = document.getElementById('top-avatar');
+  const rp = document.getElementById('top-role-pill');
+  av.textContent = currentUser.name[0].toUpperCase();
+  av.className = 'user-avatar ' + (isAdmin ? 'avatar-admin' : 'avatar-emp');
+  rp.textContent = isAdmin ? 'Admin' : 'Employee';
+  rp.className = 'role-pill ' + (isAdmin ? 'pill-admin' : 'pill-emp');
+
+  if (isAdmin) {
+    document.getElementById('admin-view').style.display = 'block';
+    updateStats();
+    renderCustomers();
+    renderEmployees();
+    showAdminTab('customers');
+  } else {
+    document.getElementById('employee-view').style.display = 'block';
+  }
+}
+
+function logout() {
+  currentUser = null;
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('app-screen').style.display = 'none';
+  document.getElementById('admin-view').style.display = 'none';
+  document.getElementById('employee-view').style.display = 'none';
+  document.getElementById('login-user').value = '';
+  document.getElementById('login-pass').value = '';
+}
+
+// ----------------------- ADD CUSTOMER (SHARED) -----------------------
+function openAddCustomerModal() {
+  document.getElementById('a-name').value = '';
+  document.getElementById('a-phone').value = '';
+  document.getElementById('a-email').value = '';
+  document.getElementById('adm-cust-error').style.display = 'none';
+  document.getElementById('add-customer-modal').classList.add('open');
+}
+
+function addCustomer(source) {
+  let name, phone, email, errEl, okEl;
+  
+  if (source === 'admin') {
+    name = document.getElementById('a-name').value.trim();
+    phone = document.getElementById('a-phone').value.trim();
+    email = document.getElementById('a-email').value.trim();
+    errEl = document.getElementById('adm-cust-error');
+  } else {
+    name = document.getElementById('e-name').value.trim();
+    phone = document.getElementById('e-phone').value.trim();
+    email = document.getElementById('e-email').value.trim();
+    errEl = document.getElementById('emp-error');
+    okEl = document.getElementById('emp-success');
+  }
+
+  errEl.style.display = 'none';
+  if (okEl) okEl.style.display = 'none';
+
+  if (!name || !phone) { errEl.textContent = 'Please fill in Name and Phone.'; errEl.style.display = 'block'; return; }
+
+  const customers = getCustomers();
+  customers.push({
+    id: Date.now(),
+    name, phone, email,
+    addedBy: currentUser.name,
+    date: new Date().toLocaleDateString('en-IN')
+  });
+  saveCustomers(customers);
+  
+  if (source === 'admin') {
+    closeModal('add-customer-modal');
+    renderCustomers();
+  } else {
+    document.getElementById('e-name').value = '';
+    document.getElementById('e-phone').value = '';
+    document.getElementById('e-email').value = '';
+    okEl.style.display = 'block';
+    setTimeout(() => okEl.style.display = 'none', 3000);
+  }
+}
+
+// ----------------------- ADMIN: CUSTOMERS -----------------------
+function renderCustomers() {
+  const q = (document.getElementById('search-input')?.value || '').toLowerCase();
+  const all = getCustomers();
+  const filtered = q ? all.filter(c =>
+    c.name.toLowerCase().includes(q) ||
+    c.phone.includes(q) ||
+    (c.email||'').toLowerCase().includes(q)
+  ) : all;
+
+  const tbody = document.getElementById('customer-tbody');
+  const empty = document.getElementById('empty-customers');
+  tbody.innerHTML = '';
+
+  if (filtered.length === 0) {
+    empty.style.display = 'block'; return;
+  }
+  empty.style.display = 'none';
+
+  filtered.forEach((c, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="td-muted">${i+1}</td>
+      <td class="td-name">${esc(c.name)}</td>
+      <td class="td-muted">${esc(c.phone)}</td>
+      <td class="td-muted">${esc(c.email||'—')}</td>
+      <td class="td-muted">${esc(c.addedBy)}</td>
+      <td class="td-muted">${esc(c.date)}</td>
+      <td>
+        <div class="td-actions">
+          <button class="btn btn-ghost" style="padding:5px 10px;font-size:12px;" onclick="openEdit(${c.id})">Edit</button>
+          <button class="btn btn-danger" style="padding:5px 10px;font-size:12px;" onclick="openDelete(${c.id})">Delete</button>
+        </div>
+      </td>`;
+    tbody.appendChild(tr);
+  });
+  updateStats();
+}
+
+function updateStats() {
+  const all = getCustomers();
+  const today = new Date().toLocaleDateString('en-IN');
+  document.getElementById('stat-total').textContent = all.length;
+  document.getElementById('stat-today').textContent = all.filter(c => c.date === today).length;
+  document.getElementById('stat-emp').textContent = getEmployees().length;
+}
+
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function openEdit(id) {
+  const c = getCustomers().find(x => x.id === id);
+  if (!c) return;
+  document.getElementById('edit-id').value = id;
+  document.getElementById('edit-name').value = c.name;
+  document.getElementById('edit-phone').value = c.phone;
+  document.getElementById('edit-email').value = c.email || '';
+  document.getElementById('edit-modal').classList.add('open');
+}
+
+function saveEdit() {
+  const id = +document.getElementById('edit-id').value;
+  const customers = getCustomers();
+  const idx = customers.findIndex(x => x.id === id);
+  if (idx < 0) return;
+
+  customers[idx].name  = document.getElementById('edit-name').value.trim();
+  customers[idx].phone = document.getElementById('edit-phone').value.trim();
+  customers[idx].email = document.getElementById('edit-email').value.trim();
+  saveCustomers(customers);
+  closeModal('edit-modal');
+  renderCustomers();
+}
+
+// Delete Functions
+function openDelete(id) {
+  document.getElementById('del-id').value = id;
+  document.getElementById('del-modal').classList.add('open');
+}
+
+function confirmDelete() {
+  const id = +document.getElementById('del-id').value;
+  saveCustomers(getCustomers().filter(x => x.id !== id));
+  closeModal('del-modal');
+  renderCustomers();
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function exportCSV() {
+  const all = getCustomers();
+  if (!all.length) { alert('No customers to export.'); return; }
+  const header = ['Name','Phone','Email','Added By','Date'];
+  const rows = all.map(c => [c.name,c.phone,c.email||'',c.addedBy,c.date].map(v=>`"${v}"`).join(','));
+  const csv = [header.join(','), ...rows].join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv'}));
+  a.download = 'customers.csv';
+  a.click();
+}
+
+// ----------------------- ADMIN: EMPLOYEES -----------------------
+function renderEmployees() {
+  const emps = getEmployees();
+  const list = document.getElementById('emp-list');
+  if (!emps.length) {
+    list.innerHTML = '<p style="font-size:13px;color:var(--text3);">No employees yet. Add one below.</p>';
+    return;
+  }
+  list.innerHTML = emps.map((e,i) => `
+    <div class="emp-item">
+      <div class="emp-item-left">
+        <div class="emp-dot"></div>
+        <div>
+          <div style="font-weight:500;">${esc(e.name)}</div>
+          <div style="font-size:12px;color:var(--text3);">@${esc(e.username)}</div>
+        </div>
+      </div>
+      <button class="btn btn-danger" style="padding:5px 12px;font-size:12px;" onclick="removeEmployee(${i})">Remove</button>
+    </div>`).join('');
+  updateStats();
+}
+
+function openAddEmpModal() {
+  document.getElementById('ne-name').value = '';
+  document.getElementById('ne-user').value = '';
+  document.getElementById('ne-pass').value = '';
+  document.getElementById('emp-modal-error').style.display = 'none';
+  document.getElementById('add-emp-modal').classList.add('open');
+}
+
+function saveEmployee() {
+  const name = document.getElementById('ne-name').value.trim();
+  const user = document.getElementById('ne-user').value.trim();
+  const pass = document.getElementById('ne-pass').value;
+  const errEl = document.getElementById('emp-modal-error');
+  errEl.style.display = 'none';
+
+  if (!name || !user || !pass) { errEl.textContent = 'All fields are required.'; errEl.style.display = 'block'; return; }
+  const emps = getEmployees();
+  if (emps.find(e => e.username === user)) { errEl.textContent = 'Username already exists.'; errEl.style.display = 'block'; return; }
+
+  emps.push({ name, username: user, password: pass });
+  saveEmployees(emps);
+  closeModal('add-emp-modal');
+  renderEmployees();
+}
+
+function removeEmployee(idx) {
+  const emps = getEmployees();
+  emps.splice(idx, 1);
+  saveEmployees(emps);
+  renderEmployees();
+}
+
+// ----------------------- ADMIN: SETTINGS -----------------------
+function changeAdminPass() {
+  const cur  = document.getElementById('s-current').value;
+  const nw   = document.getElementById('s-new').value;
+  const conf = document.getElementById('s-confirm').value;
+  const errEl = document.getElementById('settings-error');
+  const okEl  = document.getElementById('settings-success');
+  errEl.style.display = 'none'; okEl.style.display = 'none';
+
+  const adm = getAdmin();
+  if (cur !== adm.password) { errEl.textContent = 'Current password is incorrect.'; errEl.style.display = 'block'; return; }
+  if (nw.length < 6) { errEl.textContent = 'New password must be at least 6 characters.'; errEl.style.display = 'block'; return; }
+  if (nw !== conf) { errEl.textContent = 'Passwords do not match.'; errEl.style.display = 'block'; return; }
+
+  save('sp_admin', { ...adm, password: nw });
+  okEl.style.display = 'block';
+  document.getElementById('s-current').value = '';
+  document.getElementById('s-new').value = '';
+  document.getElementById('s-confirm').value = '';
+  setTimeout(() => okEl.style.display = 'none', 3000);
+}
+
+function confirmClearAll() {
+  if (confirm('Are you sure you want to delete ALL customer records? This cannot be undone.')) {
+    saveCustomers([]);
+    renderCustomers();
+  }
+}
+
+// ----------------------- TABS -----------------------
+function showAdminTab(tab) {
+  ['customers','employees','settings'].forEach(t => {
+    document.getElementById('tab-'+t).style.display = (t===tab) ? 'block' : 'none';
+  });
+  document.querySelectorAll('.admin-tab').forEach((btn, i) => {
+    const names = ['customers','employees','settings'];
+    btn.classList.toggle('active', names[i] === tab);
+  });
+  if (tab === 'employees') renderEmployees();
+}
+
+document.querySelectorAll('.modal-bg').forEach(bg => {
+  bg.addEventListener('click', e => { if (e.target === bg) bg.classList.remove('open'); });
+});
+</script>
+</body>
+</html>
